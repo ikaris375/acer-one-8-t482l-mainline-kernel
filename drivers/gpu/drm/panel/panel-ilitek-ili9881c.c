@@ -971,6 +971,8 @@ static int ili9881c_prepare(struct drm_panel *panel)
 	if (ret)
 		return ret;
 
+	msleep(120);
+
 	return 0;
 }
 
@@ -1015,6 +1017,7 @@ static int ili9881c_disable(struct drm_panel *panel)
 		ctx->backlight_enabled = false;
 		mutex_unlock(&ctx->backlight_lock);
 	}
+	msleep(20);
 
 	return ret;
 }
@@ -1024,6 +1027,7 @@ static int ili9881c_unprepare(struct drm_panel *panel)
 	struct ili9881c *ctx = panel_to_ili9881c(panel);
 
 	mipi_dsi_dcs_enter_sleep_mode(ctx->dsi);
+	msleep(120);
 	regulator_disable(ctx->power);
 	gpiod_set_value(ctx->reset, 1);
 
