@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 6.5.0-rc3
   workflow_dispatch:
 
 permissions:
