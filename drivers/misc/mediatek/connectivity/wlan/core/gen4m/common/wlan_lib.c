@@ -4944,7 +4944,7 @@ uint32_t wlanCheckSystemConfiguration(IN struct ADAPTER *prAdapter)
 #endif
 
 	/* Suppress fake "NVRAM WARNING: Err = ..." BSS injection in scan list. */
-	fgGenErrMsg = FALSE;
+	return WLAN_STATUS_SUCCESS;
 
 	if (fgGenErrMsg == TRUE) {
 		prBeacon = cnmMemAlloc(prAdapter, RAM_TYPE_BUF,
