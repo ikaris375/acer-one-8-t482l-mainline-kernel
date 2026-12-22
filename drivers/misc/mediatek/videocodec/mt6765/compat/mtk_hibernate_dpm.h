@@ -1,0 +1,3 @@
+#ifndef _COMPAT_HIBERNATE_H
+#define _COMPAT_HIBERNATE_H
+#endif

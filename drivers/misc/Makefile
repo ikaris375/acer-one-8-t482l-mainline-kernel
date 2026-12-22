@@ -70,3 +70,4 @@ obj-$(CONFIG_TPS6594_PFSM)	+= tps6594-pfsm.o
 obj-$(CONFIG_ASHMEM)		+= ashmem.o
 obj-$(CONFIG_MTK_BTIF)		+= mediatek/btif/
 obj-$(CONFIG_MTK_COMBO)		+= mediatek/connectivity/
+obj-$(CONFIG_MTK_VIDEOCODEC_DRIVER)	+= mediatek/videocodec/

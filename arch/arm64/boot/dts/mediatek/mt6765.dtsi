@@ -1120,6 +1120,34 @@
             compatible = "mediatek,mt6765-vcodecsys", "syscon";
             reg = <0 0x17000000 0 0x10000>;
             #clock-cells = <1>;
+
+            vcodec: vcodec {
+                compatible = "mediatek,venc_gcon";
+                power-domains = <&spm MT6765_POWER_DOMAIN_VCODEC>;
+                mediatek,larb = <&smi_larb1>;
+                clocks = <&mmsys CLK_MM_SMI_COMM0>,
+                         <&mmsys CLK_MM_SMI_COMM1>,
+                         <&mmsys CLK_MM_SMI_COMMON>,
+                         <&vcodecsys CLK_VENC_SET3_VDEC>,
+                         <&vcodecsys CLK_VENC_SET1_VENC>;
+                clock-names = "MT_CG_MM_SMI_COMM0",
+                              "MT_CG_MM_SMI_COMM1",
+                              "MT_CG_MM_SMI_COMMON",
+                              "MT_CG_VDEC",
+                              "MT_CG_VENC";
+            };
+        };
+
+        venc: venc@17020000 {
+            compatible = "mediatek,venc";
+            reg = <0 0x17020000 0 0x10000>;
+            interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_LOW>;
+        };
+
+        vdec: vdec@17040000 {
+            compatible = "mediatek,vdec";
+            reg = <0 0x17040000 0 0x10000>;
+            interrupts = <GIC_SPI 177 IRQ_TYPE_LEVEL_LOW>;
         };
 
         smi_larb1: memory-controller@17010000 {
