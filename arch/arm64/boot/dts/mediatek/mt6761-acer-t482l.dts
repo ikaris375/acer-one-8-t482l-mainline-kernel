@@ -445,6 +445,10 @@
 	status = "okay";
 };
 
+&i2c1 {
+	status = "okay";
+};
+
 &pio {
 	aud_pins_default: aud-default {
 		pins-cmd-dat {
