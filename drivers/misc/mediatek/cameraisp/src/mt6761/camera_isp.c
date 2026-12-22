@@ -13695,8 +13695,8 @@ static signed int ISP_probe(struct platform_device *pDev)
 #if defined(CONFIG_MTK_CLKMGR) || defined(EP_NO_CLKMGR)
 #else
 	/*CCF: Grab clock pointer (struct clk*) */
-	isp_clk.CG_SCP_SYS_DIS = devm_clk_get(&pDev->dev, "CG_SCP_SYS_DIS");
-	isp_clk.CG_SCP_SYS_CAM = devm_clk_get(&pDev->dev, "CG_SCP_SYS_CAM");
+	isp_clk.CG_SCP_SYS_DIS = devm_clk_get_optional(&pDev->dev, "CG_SCP_SYS_DIS");
+	isp_clk.CG_SCP_SYS_CAM = devm_clk_get_optional(&pDev->dev, "CG_SCP_SYS_CAM");
 	isp_clk.CG_CAM_LARB2 = devm_clk_get(&pDev->dev, "CG_CAM_LARB2");
 	isp_clk.CG_CAM = devm_clk_get(&pDev->dev, "CG_CAM");
 	isp_clk.CG_CAMTG = devm_clk_get(&pDev->dev, "CG_CAMTG");
