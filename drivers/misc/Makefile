@@ -73,3 +73,4 @@ obj-$(CONFIG_MTK_COMBO)		+= mediatek/connectivity/
 obj-$(CONFIG_MTK_VIDEOCODEC_DRIVER)	+= mediatek/videocodec/
 obj-$(CONFIG_MTK_FLASHLIGHT)		+= mediatek/flashlight/
 obj-$(CONFIG_MTK_IMGSENSOR)		+= mediatek/imgsensor/
+obj-$(CONFIG_MTK_CAMERA_ISP)		+= mediatek/cameraisp/

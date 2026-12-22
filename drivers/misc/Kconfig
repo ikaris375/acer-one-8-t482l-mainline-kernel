@@ -583,6 +583,7 @@ source "drivers/misc/mediatek/connectivity/Kconfig"
 source "drivers/misc/mediatek/videocodec/Kconfig"
 source "drivers/misc/mediatek/flashlight/Kconfig"
 source "drivers/misc/mediatek/imgsensor/Kconfig"
+source "drivers/misc/mediatek/cameraisp/Kconfig"
 
 config ASHMEM
 	bool "Enable the Anonymous Shared Memory Subsystem"

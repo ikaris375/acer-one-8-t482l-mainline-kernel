@@ -1,0 +1,5 @@
+config MTK_CAMERA_ISP
+	bool "MediaTek Camera ISP Driver (/dev/camera-isp)"
+	depends on OF
+	help
+	  Enables MediaTek /dev/camera-isp driver for MT6761.
