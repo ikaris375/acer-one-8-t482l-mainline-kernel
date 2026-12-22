@@ -6558,7 +6558,7 @@ void wlanInitFeatureOption(IN struct ADAPTER *prAdapter)
 					prAdapter, "SmartRTS", 0);
 	prWifiVar->ePowerMode = (enum PARAM_POWER_MODE) wlanCfgGetUint32(
 					prAdapter, "PowerSave",
-					Param_PowerModeMax);
+					Param_PowerModeCAM);
 
 #if 1
 	/* add more cfg from RegInfo */
