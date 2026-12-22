@@ -1,0 +1,5 @@
+config MTK_IMGSENSOR
+	bool "MediaTek Image Sensor Driver"
+	depends on I2C
+	help
+	  Enables MediaTek /dev/kd_camera_hw image sensor driver for MT6761.

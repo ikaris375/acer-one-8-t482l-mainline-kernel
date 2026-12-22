@@ -80,7 +80,7 @@ static const WMT_IC_PIN_STATE cmb_aif2pin_stat[] = {
 
 #if CFG_WMT_PS_SUPPORT
 static UINT32 gPsIdleTime = STP_PSM_IDLE_TIME_SLEEP;
-static UINT32 gPsEnable = 1;
+static UINT32 gPsEnable;
 static PF_WMT_SDIO_PSOP sdio_own_ctrl;
 static PF_WMT_SDIO_DEBUG sdio_reg_rw;
 #endif
@@ -676,13 +676,8 @@ INT32 wmt_lib_ps_set_idle_time(UINT32 psIdleTime)
 
 INT32 wmt_lib_ps_ctrl(UINT32 state)
 {
-	if (state == 0) {
-		wmt_lib_ps_disable();
-		gPsEnable = 0;
-	} else {
-		gPsEnable = 1;
-		wmt_lib_ps_enable();
-	}
+	wmt_lib_ps_disable();
+	gPsEnable = 0;
 	return 0;
 }
 

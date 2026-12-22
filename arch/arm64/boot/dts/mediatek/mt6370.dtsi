@@ -60,7 +60,7 @@
 
             status = "disabled";
 
-            led@0 {
+            mt6370_fled0: led@0 {
                 reg = <0>;
                 led-sources = <0>;
                 function = LED_FUNCTION_FLASH;

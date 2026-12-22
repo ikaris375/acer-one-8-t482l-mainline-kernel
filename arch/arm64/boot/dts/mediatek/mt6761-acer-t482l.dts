@@ -316,6 +316,13 @@
 	status = "okay";
 };
 
+/ {
+	flashlight_core: flashlight_core {
+		compatible = "mediatek,flashlight_core";
+		leds = <&mt6370_fled0>;
+	};
+};
+
 &mmc1 {
 	status = "okay";
 	reg = <0 0x11240000 0 0x10000>,
@@ -450,6 +457,26 @@
 	status = "okay";
 };
 
+&i2c2 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	camera_main@10 {
+		compatible = "mediatek,camera_main";
+		reg = <0x10>;
+	};
+};
+
+&i2c4 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	camera_sub@37 {
+		compatible = "mediatek,camera_sub";
+		reg = <0x37>;
+	};
+};
+
 &pio {
 	aud_pins_default: aud-default {
 		pins-cmd-dat {
@@ -461,9 +488,286 @@
 				 <PINMUX_GPIO143__FUNC_AUD_DAT_MISO1>;
 		};
 	};
+
+	camera_pins_default: camdefault {
+	};
+
+	camera_pins_cam0_mclk_on: cam0-mclk-on {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO99__FUNC_CMMCLK0>;
+		};
+	};
+
+	camera_pins_cam0_mclk_off: cam0-mclk-off {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO99__FUNC_GPIO99>;
+		};
+	};
+
+	camera_pins_cam1_mclk_on: cam1-mclk-on {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO100__FUNC_CMMCLK1>;
+		};
+	};
+
+	camera_pins_cam1_mclk_off: cam1-mclk-off {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO100__FUNC_GPIO100>;
+		};
+	};
+
+	camera_pins_cam2_mclk_on: cam2-mclk-on {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO108__FUNC_CMMCLK2>;
+		};
+	};
+
+	camera_pins_cam2_mclk_off: cam2-mclk-off {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO108__FUNC_GPIO108>;
+		};
+	};
+
+	camera_pins_cam0_rst0: cam0-rst0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO101__FUNC_GPIO101>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam0_rst1: cam0-rst1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO101__FUNC_GPIO101>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam0_pnd0: cam0-pnd0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO97__FUNC_GPIO97>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam0_pnd1: cam0-pnd1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO97__FUNC_GPIO97>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam1_rst0: cam1-rst0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO102__FUNC_GPIO102>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam1_rst1: cam1-rst1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO102__FUNC_GPIO102>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam1_pnd0: cam1-pnd0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO98__FUNC_GPIO98>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam1_pnd1: cam1-pnd1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO98__FUNC_GPIO98>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam2_rst0: cam2-rst0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO87__FUNC_GPIO87>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam2_rst1: cam2-rst1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO87__FUNC_GPIO87>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam2_pnd0: cam2-pnd0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO160__FUNC_GPIO160>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam2_pnd1: cam2-pnd1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO160__FUNC_GPIO160>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam_ldo_rear_vcamd_0: cam0-vcamd0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO88__FUNC_GPIO88>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam_ldo_rear_vcamd_1: cam0-vcamd1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO88__FUNC_GPIO88>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam_ldo_sub_vcamd_0: cam1-vcamd0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO170__FUNC_GPIO170>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam_ldo_sub_vcamd_1: cam1-vcamd1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO170__FUNC_GPIO170>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam_ldo_sub_vcama_0: cam1-vcama0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO169__FUNC_GPIO169>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam_ldo_sub_vcama_1: cam1-vcama1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO169__FUNC_GPIO169>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam_ldo_rear2_vcama_0: cam2-vcama0 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO159__FUNC_GPIO159>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam_ldo_rear2_vcama_1: cam2-vcama1 {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO159__FUNC_GPIO159>;
+			output-high;
+		};
+	};
 };
 
 / {
+	kd_camera_hw1: kd_camera_hw1@15040000 {
+		compatible = "mediatek,camera_hw";
+		reg = <0 0x15040000 0 0x1000>;
+		vcama-supply = <&mt6357_vcama_reg>;
+		vcamd-supply = <&mt6357_vcamd_reg>;
+		vcamio-supply = <&mt6357_vcamio_reg>;
+		clocks = <&topckgen CLK_TOP_CAMTG_SEL>,
+			 <&topckgen CLK_TOP_CAMTG1_SEL>,
+			 <&topckgen CLK_TOP_CAMTG2_SEL>,
+			 <&topckgen CLK_TOP_CAMTG3_SEL>,
+			 <&topckgen CLK_TOP_USB20_192M_D32>,
+			 <&topckgen CLK_TOP_USB20_192M_D16>,
+			 <&topckgen CLK_TOP_UNIVPLL2_D32>,
+			 <&topckgen CLK_TOP_USB20_192M_D4>,
+			 <&topckgen CLK_TOP_UNIVPLL2_D8>,
+			 <&topckgen CLK_TOP_USB20_192M_D8>,
+			 <&clk26m>,
+			 <&camsys CLK_CAM_SENINF>,
+			 <&apmixed CLK_APMIXED_MIPIC0_26M>,
+			 <&apmixed CLK_APMIXED_MIPIC1_26M>,
+			 <&mipi_rx_ana_csi0a CLK_MIPI0A_CSR_CSI_EN_0A>,
+			 <&topckgen CLK_TOP_CAMTM_SEL>,
+			 <&topckgen CLK_TOP_UNIVPLL2_D2>;
+		clock-names = "CLK_TOP_CAMTG_SEL",
+			      "CLK_TOP_CAMTG1_SEL",
+			      "CLK_TOP_CAMTG2_SEL",
+			      "CLK_TOP_CAMTG3_SEL",
+			      "CLK_MCLK_6M",
+			      "CLK_MCLK_12M",
+			      "CLK_MCLK_13M",
+			      "CLK_MCLK_48M",
+			      "CLK_MCLK_52M",
+			      "CLK_MCLK_24M",
+			      "CLK_MCLK_26M",
+			      "CLK_CAM_SENINF_CG",
+			      "CLK_MIPI_C0_26M_CG",
+			      "CLK_MIPI_C1_26M_CG",
+			      "CLK_MIPI_ANA_0A_CG",
+			      "CLK_TOP_CAMTM_SEL_CG",
+			      "CLK_TOP_CAMTM_208_CG";
+		pinctrl-names = "default",
+				"cam0_rst0",
+				"cam0_rst1",
+				"cam0_pnd0",
+				"cam0_pnd1",
+				"cam1_rst0",
+				"cam1_rst1",
+				"cam1_pnd0",
+				"cam1_pnd1",
+				"cam2_rst0",
+				"cam2_rst1",
+				"cam2_pnd0",
+				"cam2_pnd1",
+				"cam0_vcamd_on",
+				"cam0_vcamd_off",
+				"cam1_vcamd_on",
+				"cam1_vcamd_off",
+				"cam1_vcama_on",
+				"cam1_vcama_off",
+				"cam2_vcama_on",
+				"cam2_vcama_off",
+				"cam0_mclk_on",
+				"cam0_mclk_off",
+				"cam1_mclk_on",
+				"cam1_mclk_off",
+				"cam2_mclk_on",
+				"cam2_mclk_off";
+		pinctrl-0 = <&camera_pins_default>;
+		pinctrl-1 = <&camera_pins_cam0_rst0>;
+		pinctrl-2 = <&camera_pins_cam0_rst1>;
+		pinctrl-3 = <&camera_pins_cam0_pnd0>;
+		pinctrl-4 = <&camera_pins_cam0_pnd1>;
+		pinctrl-5 = <&camera_pins_cam1_rst0>;
+		pinctrl-6 = <&camera_pins_cam1_rst1>;
+		pinctrl-7 = <&camera_pins_cam1_pnd0>;
+		pinctrl-8 = <&camera_pins_cam1_pnd1>;
+		pinctrl-9 = <&camera_pins_cam2_rst0>;
+		pinctrl-10 = <&camera_pins_cam2_rst1>;
+		pinctrl-11 = <&camera_pins_cam2_pnd0>;
+		pinctrl-12 = <&camera_pins_cam2_pnd1>;
+		pinctrl-13 = <&camera_pins_cam_ldo_rear_vcamd_1>;
+		pinctrl-14 = <&camera_pins_cam_ldo_rear_vcamd_0>;
+		pinctrl-15 = <&camera_pins_cam_ldo_sub_vcamd_1>;
+		pinctrl-16 = <&camera_pins_cam_ldo_sub_vcamd_0>;
+		pinctrl-17 = <&camera_pins_cam_ldo_sub_vcama_1>;
+		pinctrl-18 = <&camera_pins_cam_ldo_sub_vcama_0>;
+		pinctrl-19 = <&camera_pins_cam_ldo_rear2_vcama_1>;
+		pinctrl-20 = <&camera_pins_cam_ldo_rear2_vcama_0>;
+		pinctrl-21 = <&camera_pins_cam0_mclk_on>;
+		pinctrl-22 = <&camera_pins_cam0_mclk_off>;
+		pinctrl-23 = <&camera_pins_cam1_mclk_on>;
+		pinctrl-24 = <&camera_pins_cam1_mclk_off>;
+		pinctrl-25 = <&camera_pins_cam2_mclk_on>;
+		pinctrl-26 = <&camera_pins_cam2_mclk_off>;
+		cam0_enable_sensor = "gc5035_mipi_raw hi556_mipi_raw";
+		cam1_enable_sensor = "gc2375h_mipi_raw";
+	};
+
 	sound: sound {
 		compatible = "mediatek,mt6765-mt6357-sound";
 		mediatek,platform = <&afe>;
