@@ -1859,11 +1859,7 @@ static bool halWpdmaFillTxRing(struct GLUE_INFO *prGlueInfo,
 		prGlueInfo->prAdapter, prToken->prMsduInfo);
 	prTxRing = &prHifInfo->TxRing[u2Port];
 
-	pr_info("WLAN-TRACE: halWpdmaWriteCmd read cidx=0x%x\n", prTxRing->hw_cidx_addr);
-	msleep(50);
 	kalDevRegRead(prGlueInfo, prTxRing->hw_cidx_addr, &prTxRing->TxCpuIdx);
-	pr_info("WLAN-TRACE: halWpdmaWriteCmd cidx=%u\n", prTxRing->TxCpuIdx);
-	msleep(50);
 	if (prTxRing->TxCpuIdx >= TX_RING_SIZE) {
 		DBGLOG(HAL, ERROR, "Error TxCpuIdx[%u]\n", prTxRing->TxCpuIdx);
 		halReturnMsduToken(prGlueInfo->prAdapter, prToken->u4Token);
