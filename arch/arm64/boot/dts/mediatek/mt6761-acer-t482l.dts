@@ -434,3 +434,36 @@
 &dsi0_out {
 	remote-endpoint = <&panel_in>;
 };
+
+&mt6357_pmic {
+	mt6357_codec: mt6357-sound {
+		compatible = "mediatek,mt6357-sound";
+	};
+};
+
+&afe {
+	status = "okay";
+};
+
+&pio {
+	aud_pins_default: aud-default {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO136__FUNC_AUD_CLK_MOSI>,
+				 <PINMUX_GPIO138__FUNC_AUD_DAT_MOSI0>,
+				 <PINMUX_GPIO139__FUNC_AUD_DAT_MOSI1>,
+				 <PINMUX_GPIO140__FUNC_AUD_CLK_MISO>,
+				 <PINMUX_GPIO142__FUNC_AUD_DAT_MISO0>,
+				 <PINMUX_GPIO143__FUNC_AUD_DAT_MISO1>;
+		};
+	};
+};
+
+/ {
+	sound: sound {
+		compatible = "mediatek,mt6765-mt6357-sound";
+		mediatek,platform = <&afe>;
+		mediatek,audio-codec = <&mt6357_codec>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&aud_pins_default>;
+	};
+};

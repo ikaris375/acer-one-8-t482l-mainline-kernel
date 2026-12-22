@@ -5,6 +5,7 @@
  */
 
 #include <linux/clk-provider.h>
+#include <linux/of_platform.h>
 #include <linux/platform_device.h>
 
 #include "clk-mtk.h"
@@ -67,8 +68,23 @@ static const struct of_device_id of_match_clk_mt6765_audio[] = {
 };
 MODULE_DEVICE_TABLE(of, of_match_clk_mt6765_audio);
 
+static int clk_mt6765_audio_probe(struct platform_device *pdev)
+{
+	int ret;
+
+	ret = mtk_clk_simple_probe(pdev);
+	if (ret)
+		return ret;
+
+	ret = devm_of_platform_populate(&pdev->dev);
+	if (ret)
+		mtk_clk_simple_remove(pdev);
+
+	return ret;
+}
+
 static struct platform_driver clk_mt6765_audio_drv = {
-	.probe = mtk_clk_simple_probe,
+	.probe = clk_mt6765_audio_probe,
 	.remove_new = mtk_clk_simple_remove,
 	.driver = {
 		.name = "clk-mt6765-audio",
