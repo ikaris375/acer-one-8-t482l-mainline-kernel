@@ -316,31 +316,6 @@
 	status = "okay";
 };
 
-&mt6370_indicator {
-	status = "okay";
-
-	led@0 {
-		reg = <0>;
-		label = "red";
-		color = <LED_COLOR_ID_RED>;
-		led-max-microamp = <24000>;
-	};
-
-	led@1 {
-		reg = <1>;
-		label = "green";
-		color = <LED_COLOR_ID_GREEN>;
-		led-max-microamp = <24000>;
-	};
-
-	led@2 {
-		reg = <2>;
-		label = "blue";
-		color = <LED_COLOR_ID_BLUE>;
-		led-max-microamp = <24000>;
-	};
-};
-
 &mmc1 {
 	status = "okay";
 	reg = <0 0x11240000 0 0x10000>,
