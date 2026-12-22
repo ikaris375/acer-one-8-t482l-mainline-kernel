@@ -438,6 +438,7 @@
 &mt6357_pmic {
 	mt6357_codec: mt6357-sound {
 		compatible = "mediatek,mt6357-sound";
+		vaud28-supply = <&mt6357_vaud28_reg>;
 	};
 };
 

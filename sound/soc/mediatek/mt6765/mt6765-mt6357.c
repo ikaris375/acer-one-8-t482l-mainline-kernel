@@ -63,9 +63,8 @@ static const struct snd_soc_dapm_widget mt6765_mt6357_widgets[] = {
 };
 
 static const struct snd_soc_dapm_route mt6765_mt6357_routes[] = {
-	{"Speaker", NULL, "LO"},
-	{"Headphone", NULL, "HPL"},
-	{"Headphone", NULL, "HPR"},
+	{"Speaker", NULL, "Line out"},
+	{"Headphone", NULL, "Headphones"},
 	{"AIN0", NULL, "Main Mic"},
 	{"AIN1", NULL, "Headset Mic"},
 };

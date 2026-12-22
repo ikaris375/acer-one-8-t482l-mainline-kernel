@@ -5,8 +5,8 @@
 
 #include <linux/delay.h>
 #include <linux/module.h>
-#include <linux/mfd/syscon.h>
 #include <linux/of.h>
+#include <linux/of_address.h>
 #include <linux/pm_runtime.h>
 
 #include "mt6765-afe-common.h"
@@ -347,11 +347,21 @@ static int mt6765_dai_memif_register(struct mtk_base_afe *afe)
 	return 0;
 }
 
+static const struct regmap_config mt6765_afe_regmap_config = {
+	.reg_bits = 32,
+	.reg_stride = 4,
+	.val_bits = 32,
+	.max_register = AFE_MAX_REGISTER,
+	.cache_type = REGCACHE_NONE,
+};
+
 static int mt6765_afe_pcm_dev_probe(struct platform_device *pdev)
 {
 	struct mtk_base_afe *afe;
 	struct mt6765_afe_private *afe_priv;
 	struct device *dev = &pdev->dev;
+	struct resource res;
+	void __iomem *base_addr;
 	int i, irq_id, ret;
 
 	afe = devm_kzalloc(dev, sizeof(*afe), GFP_KERNEL);
@@ -365,7 +375,17 @@ static int mt6765_afe_pcm_dev_probe(struct platform_device *pdev)
 	afe->platform_priv = afe_priv;
 	afe->dev = dev;
 
-	afe->regmap = syscon_node_to_regmap(dev->parent->of_node);
+	ret = of_address_to_resource(dev->parent->of_node, 0, &res);
+	if (ret)
+		return ret;
+
+	base_addr = devm_ioremap(dev, res.start, resource_size(&res));
+	if (!base_addr)
+		return -ENOMEM;
+
+	afe->base_addr = base_addr;
+	afe->regmap = devm_regmap_init_mmio(dev, base_addr,
+					    &mt6765_afe_regmap_config);
 	if (IS_ERR(afe->regmap))
 		return PTR_ERR(afe->regmap);
 
