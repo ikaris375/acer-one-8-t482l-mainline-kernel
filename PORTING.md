@@ -10,7 +10,7 @@
   - **Sub-PMIC / Charger / Flash:** `MT6370` on `i2c5` (`0x34`), IRQ GPIO 3
   - **Display:** `ILI9881C` (`800x1280` MIPI DSI) + `DISP_PWM0` (GPIO 43)
   - **Touchscreen:** Silead `GSLx680` (`G863_8_DFL_PG`) on `i2c0` (`0x40`)
-  - **Cameras:** Rear `ov8858_mipi_raw`, Front `gc2385_mipi_raw` (`0x6e`)
+  - **Cameras:** The stock `tb8766p1_64_bsp.dts` lists rear candidates `gc5035_mipi_raw` / `hi556_mipi_raw` and front `gc2375h_mipi_raw`. The sensor actually populated on this tablet has not yet been identified by a successful probe.
   - **Boot Header:** Android boot header v2 (`--pagesize 2048 --base 0x40000000 --kernel_offset 0x00080000 --ramdisk_offset 0x11b00000 --tags_offset 0x07880000 --dtb_offset 0x07880000`), LK expects `DT_TABLE` (`0xd7b7ab1e`) or raw DTB via `--dtb`.
 
 ---
@@ -394,3 +394,15 @@
     - Disabled WMT STP power-saving (`gPsEnable = 0` in `drivers/misc/mediatek/connectivity/common/common_main/core/wmt_lib.c`) to prevent `opfunc_pwr_sv` `HOST_AWAKE_EVT fail(-1)` firmware asserts from killing CONSYS/Wi-Fi during idle.
     - Ported 4.9 `cameraisp` (`/dev/camera-isp`, `drivers/misc/mediatek/cameraisp/src/mt6761/camera_isp.c`, `CONFIG_MTK_CAMERA_ISP=y`) with `mt-plat/sync_write.h`, `mach/mt_iommu.h`, `cmdq_core.h`, `smi_public.h`, `linux/wakelock.h`, `mmdvfs_pmqos.h` compat shims, `kernel_siginfo` / `wakeup_source_register` / `DECLARE_TASKLET_OLD` / `proc_ops` / `class_create()` / `ktime_to_ns` / `arch_timer_read_counter` / `__kernel_old_timeval` 6.5 updates, `devm_clk_get_optional()` for legacy `CG_SCP_SYS_{DIS,CAM}` clocks (handled by `MT6765_POWER_DOMAIN_CAM` in 6.5), and `ispsys@15000000` DTS node in `mt6761-acer-t482l.dts`. Verified local `Image.gz` + `mt6761-acer-t482l.dtb` build (`-j10`) and `/dev/camera-isp` creation on device.
     - Added `usleep_range(200, 300)` TX pacing before `kalDevRegRead(hw_cidx_addr)` in `halWpdmaWriteCmd()` and `halWpdmaFillTxRing()` (`drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/hif/common/hal_pdma.c`) to prevent CONSYS firmware `STP_TASK_INDX` asserts (`wmt_lib_cmb_rst` / `connsys clock check fail`) when connecting and transmitting at full speed.
+
+## Open kernel validation and porting work (2026-12-23)
+
+The latest retained Android console (`../los_build/logs/recheck-20261223/pstore/pstore/console-ramoops-0`, same bytes as the 22:45 TWRP capture) confirms the PowerVR device and firmware, `/dev/flashlight` bridge, and `mt6765-mt6357` ALSA card register. It does not establish that camera capture, audio playback/recording, hardware video codecs, or sensors work end to end. The build tree is at `ce8b3f2a3` for the LineageOS `v29` build.
+
+- **Camera:** `/dev/camera-isp` and `/dev/kd_camera_hw` were created in prior boots, but `camerahalserver` repeatedly exits with status 1 in the latest console. Capture the Android process/linker error first, then check sensor IDs, power rails, CSI/MIPI, ISP ioctls, and framework enumeration. The stock BSP lists rear `gc5035`/`hi556` and front `gc2375h` candidates; no successful sensor probe identifies which parts are fitted.
+- **Audio:** Card 0 (`mt6765-mt6357`) registers and PCM nodes exist, but speaker/headphone playback, microphone capture, routing, gain, and suspend/resume remain unverified with the new tinyalsa HAL. A registered ALSA card alone is not an audible-output test.
+- **Video and sensors:** `/dev/Vcodec`/`Vcodec2` exist, but hardware encode/decode has not been demonstrated through Android. IIO accelerometer drivers are enabled, but no accelerometer probe result or Android sensor HAL reading has been established.
+- **Flashlight:** The compatibility bridge registered `/dev/flashlight`; the latest console prints `backed by (null)`. Inspect the bound LED class device and test torch/strobe ioctls before calling flashlight functional. Android's torch tile also depends on camera enumeration.
+- **Connectivity:** Wi-Fi has connected in earlier tests, but the newest `200–300 us` TX pacing and WMT power-saving change need sustained traffic, reconnect, suspend/resume, and packet-loss checks. WPA3-SAE remains unverified after the cfg80211 compatibility changes. Bluetooth pairing and audio transport need broader tests beyond `state: ON`.
+- **Power and graphics:** Validate repeated `s2idle` entry/wake, display restoration, charging, and idle drain on the current ROM. `MTK_SCPD_NO_POWER_OFF` keeps several domains powered to avoid earlier hangs; replace each workaround only after isolated power-domain testing. PowerVR renders the UI, but GED `/proc/ged` and gralloc-extra warnings remain, and longer GPU workloads have not been tested.
+- **Base maintenance:** This is still Linux `6.5.0-rc3` with substantial MediaTek 4.9 code ported in. Once functional gaps are measured, audit the downstream drivers and migrate to a maintained kernel base without regressing the device-specific boot, display, and storage fixes.
