@@ -391,18 +391,14 @@ ssize_t WIFI_write(struct file *filp, const char __user *buf, size_t count, loff
 				netdev = NULL;
 			}
 
-#if (CFG_ANDORID_CONNINFRA_SUPPORT == 1)
-			if (mtk_wcn_wlan_func_ctrl(WLAN_OPID_FUNC_OFF) == MTK_WCN_BOOL_FALSE) {
-#else
-			if (mtk_wcn_wmt_func_off(WMTDRV_TYPE_WIFI) == MTK_WCN_BOOL_FALSE) {
-#endif
-				WIFI_ERR_FUNC("WMT turn off WIFI fail!\n");
-			} else {
-				WIFI_DBG_FUNC("WMT turn off WIFI success!\n");
-				powered = 0;
-				retval = count;
-				wlan_mode = WLAN_MODE_HALT;
-			}
+			/*
+			 * Keep wlan0/CONNSYS probed across Android HAL stop/start cycles;
+			 * tearing down gen4m AXI via wmt_func_wifi_off breaks subsequent
+			 * firmware download on Linux 6.5.
+			 */
+			retval = count;
+			wlan_mode = WLAN_MODE_HALT;
+			goto done;
 		} else if (local[0] == '1') {
 			if (powered == 1) {
 				WIFI_DBG_FUNC("WIFI is already power on!\n");
