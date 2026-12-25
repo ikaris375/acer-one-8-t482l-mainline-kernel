@@ -43,13 +43,12 @@ static struct cdev gWmtDetectCdev;
 int gWmtDetectDbgLvl = WMT_DETECT_LOG_INFO;
 static ENUM_WMT_CHIP_TYPE g_chip_type = WMT_CHIP_TYPE_INVALID;
 
-static int wmt_enable;
+static int wmt_enable = 1;
 module_param(wmt_enable, int, 0644);
-static unsigned long wmt_ready_jiffies;
 
 static int wmt_detect_open(struct inode *inode, struct file *file)
 {
-	if (!wmt_enable && time_before(jiffies, wmt_ready_jiffies))
+	if (!wmt_enable)
 		return -ENODEV;
 
 	pr_info("WMT-TRACE: wmt_detect_open pid=%d\n", current->pid);
@@ -306,7 +305,6 @@ static int wmt_detect_driver_init(void)
 	int cdevErr = -1;
 	int ret = -1;
 
-	wmt_ready_jiffies = jiffies + 230 * HZ;
 	/*init SDIO-DETECT module */
 	sdio_detect_init();
 

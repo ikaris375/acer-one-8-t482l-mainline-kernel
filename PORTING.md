@@ -12,6 +12,7 @@
   - **Touchscreen:** Silead `GSLx680` (`G863_8_DFL_PG`) on `i2c0` (`0x40`)
   - **Cameras:** The stock `tb8766p1_64_bsp.dts` lists rear candidates `gc5035_mipi_raw` / `hi556_mipi_raw` and front `gc2375h_mipi_raw`. The sensor actually populated on this tablet has not yet been identified by a successful probe.
   - **Boot Header:** Android boot header v2 (`--pagesize 2048 --base 0x40000000 --kernel_offset 0x00080000 --ramdisk_offset 0x11b00000 --tags_offset 0x07880000 --dtb_offset 0x07880000`), LK expects `DT_TABLE` (`0xd7b7ab1e`) or raw DTB via `--dtb`.
+  - **CONNSYS (`2026-12-25`):** Removed the hardcoded `230 * HZ` (`wmt_ready_jiffies`) delay in `drivers/misc/mediatek/connectivity/common/common_detect/wmt_detect.c` and initialized `wmt_enable = 1`, which previously blocked `wmt_loader` from opening `/dev/wmtdetect` (`-ENODEV`) for 230 seconds on fast boots and caused Wi-Fi/Bluetooth startup failures.
 
 ---
 
