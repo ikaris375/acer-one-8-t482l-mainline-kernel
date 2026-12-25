@@ -13,6 +13,7 @@
   - **Cameras:** The stock `tb8766p1_64_bsp.dts` lists rear candidates `gc5035_mipi_raw` / `hi556_mipi_raw` and front `gc2375h_mipi_raw`. The sensor actually populated on this tablet has not yet been identified by a successful probe.
   - **Boot Header:** Android boot header v2 (`--pagesize 2048 --base 0x40000000 --kernel_offset 0x00080000 --ramdisk_offset 0x11b00000 --tags_offset 0x07880000 --dtb_offset 0x07880000`), LK expects `DT_TABLE` (`0xd7b7ab1e`) or raw DTB via `--dtb`.
   - **CONNSYS (`2026-12-25`):** Removed the hardcoded `230 * HZ` (`wmt_ready_jiffies`) delay in `drivers/misc/mediatek/connectivity/common/common_detect/wmt_detect.c` and initialized `wmt_enable = 1`, which previously blocked `wmt_loader` from opening `/dev/wmtdetect` (`-ENODEV`) for 230 seconds on fast boots and caused Wi-Fi/Bluetooth startup failures.
+  - **Wi-Fi Power-Off (`2026-12-26`):** Guarded `GL_RESET_TRIGGER` in `wlanCheckWifiFunc()` (`drivers/misc/mediatek/connectivity/wlan/core/gen4m/common/wlan_lib.c`) with `if (fgRdyChk)` so a power-off polling timeout (`!fgRdyChk`) no longer triggers `wmt_lib_cmb_rst` (`WMT_OPID_HW_RST`) from inside `wmtd_thread` (which previously deadlocked and killed connsys clocks until reboot). Live-tested via local `Image.gz` + `boot.img` repack: `cmd wifi set-wifi-enabled disabled` -> `enabled` now brings `wlan0` back up cleanly.
 
 ---
 

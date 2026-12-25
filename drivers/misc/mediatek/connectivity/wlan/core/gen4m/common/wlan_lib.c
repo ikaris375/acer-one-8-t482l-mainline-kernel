@@ -1117,15 +1117,18 @@ uint32_t wlanCheckWifiFunc(IN struct ADAPTER *prAdapter, IN u_int8_t fgRdyChk)
 			DBGLOG(INIT, ERROR,
 			       "Waiting for %s: Timeout, Status=0x%08x\n",
 			       fgRdyChk ? "ready bit" : "power off", u4Result);
+			if (fgRdyChk) {
 #if CFG_ENABLE_KEYWORD_EXCEPTION_MECHANISM
-			GL_RESET_TRIGGER_KEYWORD(prAdapter,
-				RST_FLAG_DO_CORE_DUMP |
-				RST_FLAG_PREVENT_POWER_OFF,
-				"[Wi-Fi] [Read WCIR_WLAN_READY fail!]");
+				GL_RESET_TRIGGER_KEYWORD(prAdapter,
+					RST_FLAG_DO_CORE_DUMP |
+					RST_FLAG_PREVENT_POWER_OFF,
+					"[Wi-Fi] [Read WCIR_WLAN_READY fail!]");
 #else
-			GL_RESET_TRIGGER(prAdapter, RST_FLAG_DO_CORE_DUMP |
+				GL_RESET_TRIGGER(prAdapter,
+					RST_FLAG_DO_CORE_DUMP |
 					RST_FLAG_PREVENT_POWER_OFF);
 #endif
+			}
 			u4Status = WLAN_STATUS_FAILURE;
 			break;
 		}
