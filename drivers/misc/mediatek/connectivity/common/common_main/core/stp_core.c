@@ -313,6 +313,7 @@ static VOID stp_trace32_dump(VOID)
 		/* (*sys_dbg_assert_aee)("[MT662x]f/w Assert", stp_core_ctx.rx_buf); */
 		mtk_wcn_stp_dbg_dump_package();
 
+		pr_err("STP FW ASSERT: %s\n", stp_core_ctx.rx_buf);
 		osal_dbg_assert_aee(stp_core_ctx.rx_buf, stp_core_ctx.rx_buf);
 		/*Whole Chip Reset Procedure Invoke */
 		if (STP_IS_ENABLE_RST(stp_core_ctx)) {
@@ -424,8 +425,10 @@ static VOID stp_sdio_trace32_dump(VOID)
 			osal_err_print("[len=%d][type=%d]\n%s\n", stp_core_ctx.rx_counter,
 					stp_core_ctx.parser.type, stp_core_ctx.rx_buf);
 			STP_ERR_FUNC("fw error happened but coredump disabled\n");
-		} else
+		} else {
+			pr_err("STP FW ASSERT: %s\n", stp_core_ctx.rx_buf);
 			osal_dbg_assert_aee(stp_core_ctx.rx_buf, stp_core_ctx.rx_buf);
+		}
 		/*Whole Chip Reset Procedure Invoke */
 		if (STP_IS_ENABLE_RST(stp_core_ctx)) {
 			STP_SET_READY(stp_core_ctx, 0);

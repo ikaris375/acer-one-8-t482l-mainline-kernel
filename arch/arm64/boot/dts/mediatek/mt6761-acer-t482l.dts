@@ -709,12 +709,15 @@
 	kd_camera_hw1: kd_camera_hw1@15040000 {
 		compatible = "mediatek,camera_hw";
 		reg = <0 0x15040000 0 0x1000>;
-		/* Match the sensor-specific rails in the stock T482L DTB. */
+		/* Match the sensor-specific rails in the stock/4.9 T482L DTB. */
 		cam0_vcama-supply = <&mt6357_vcama_reg>;
+		cam1_vcama-supply = <&mt6357_vcama_reg>;
+		cam0_vcamd-supply = <&mt6357_vcamd_reg>;
 		cam2_vcamd-supply = <&mt6357_vcamd_reg>;
 		cam0_vcamio-supply = <&mt6357_vcamio_reg>;
 		cam1_vcamio-supply = <&mt6357_vcamio_reg>;
 		cam2_vcamio-supply = <&mt6357_vcamio_reg>;
+		cam0_vcamaf-supply = <&mt6357_vldo28_reg>;
 		clocks = <&topckgen CLK_TOP_CAMTG_SEL>,
 			 <&topckgen CLK_TOP_CAMTG1_SEL>,
 			 <&topckgen CLK_TOP_CAMTG2_SEL>,

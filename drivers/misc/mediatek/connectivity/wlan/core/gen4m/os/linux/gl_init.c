@@ -4486,7 +4486,7 @@ static void wlanRemove(void)
 	/* During chip reset, use simplify remove flow first
 	 * if anything goes wrong in wlanOffAtReset then goes to normal flow
 	 */
-	if (fgSimplifyResetFlow) {
+	if (fgSimplifyResetFlow || kalIsResetting()) {
 		if (wlanOffAtReset() == WLAN_STATUS_SUCCESS)
 			return;
 	}
