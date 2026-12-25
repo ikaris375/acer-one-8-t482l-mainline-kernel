@@ -1129,7 +1129,7 @@ uint32_t wlanCheckWifiFunc(IN struct ADAPTER *prAdapter, IN u_int8_t fgRdyChk)
 					RST_FLAG_PREVENT_POWER_OFF);
 #endif
 			}
-			u4Status = WLAN_STATUS_FAILURE;
+			u4Status = fgRdyChk ? WLAN_STATUS_FAILURE : WLAN_STATUS_SUCCESS;
 			break;
 		}
 		kalMsleep(CFG_RESPONSE_POLLING_DELAY);
