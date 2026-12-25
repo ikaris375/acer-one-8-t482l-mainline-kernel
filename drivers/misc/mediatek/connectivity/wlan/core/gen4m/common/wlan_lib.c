@@ -1092,7 +1092,7 @@ uint32_t wlanCheckWifiFunc(IN struct ADAPTER *prAdapter, IN u_int8_t fgRdyChk)
 		u4CurTime = kalGetTimeTick();
 
 		if (CHECK_FOR_TIMEOUT(u4CurTime, u4StartTime,
-				      CFG_RESPONSE_POLLING_TIMEOUT *
+				      (fgRdyChk ? CFG_RESPONSE_POLLING_TIMEOUT : 50) *
 				      CFG_RESPONSE_POLLING_DELAY)) {
 
 			fgTimeout = TRUE;
