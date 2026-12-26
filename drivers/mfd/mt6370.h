@@ -93,6 +93,7 @@ enum {
 
 struct mt6370_info {
 	struct i2c_client *i2c[MT6370_MAX_I2C];
+	struct regmap *regmap;
 	struct regmap_irq_chip_data *irq_data;
 };
 

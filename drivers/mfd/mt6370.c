@@ -17,6 +17,8 @@
 #include "mt6370.h"
 
 #define MT6370_REG_DEV_INFO	0x100
+#define MT6370_REG_IRQIND	0x10B
+#define MT6370_REG_IRQMASK	0x10C
 #define MT6370_REG_CHG_IRQ1	0x1C0
 #define MT6370_REG_CHG_MASK1	0x1E0
 #define MT6370_REG_MAXADDR	0x1FF
@@ -112,6 +114,22 @@ static const struct regmap_irq mt6370_irqs[] = {
 	REGMAP_IRQ_REG_LINE(MT6370_IRQ_DSV_VPOS_SCP, 8),
 };
 
+static int mt6370_handle_pre_irq(void *irq_drv_data)
+{
+	struct mt6370_info *info = irq_drv_data;
+
+	/* Match 4.9 BSP: mask top-level IRQ indicators to release INTB during read */
+	return regmap_write(info->regmap, MT6370_REG_IRQMASK, 0xFE);
+}
+
+static int mt6370_handle_post_irq(void *irq_drv_data)
+{
+	struct mt6370_info *info = irq_drv_data;
+
+	/* Re-enable top-level IRQ indicators after clearing event registers */
+	return regmap_write(info->regmap, MT6370_REG_IRQMASK, 0x00);
+}
+
 static const struct regmap_irq_chip mt6370_irq_chip = {
 	.name		= "mt6370-irqs",
 	.status_base	= MT6370_REG_CHG_IRQ1,
@@ -119,6 +137,8 @@ static const struct regmap_irq_chip mt6370_irq_chip = {
 	.num_regs	= MT6370_NUM_IRQREGS,
 	.irqs		= mt6370_irqs,
 	.num_irqs	= ARRAY_SIZE(mt6370_irqs),
+	.handle_pre_irq	= mt6370_handle_pre_irq,
+	.handle_post_irq = mt6370_handle_post_irq,
 };
 
 static const struct resource mt6370_regulator_irqs[] = {
@@ -232,6 +252,7 @@ static int mt6370_probe(struct i2c_client *i2c)
 	struct mt6370_info *info;
 	struct i2c_client *usbc_i2c;
 	struct regmap *regmap;
+	struct regmap_irq_chip *irq_chip;
 	struct device *dev = &i2c->dev;
 	int ret, vid;
 
@@ -255,19 +276,26 @@ static int mt6370_probe(struct i2c_client *i2c)
 		return dev_err_probe(dev, PTR_ERR(regmap),
 				     "Failed to init regmap\n");
 
+	info->regmap = regmap;
+
 	ret = mt6370_check_vendor_info(dev, regmap, &vid);
 	if (ret)
 		return dev_err_probe(dev, ret, "Failed to check vendor info\n");
 
 	/*
-	 * MT6370 IRQ status registers are read-to-clear, and mt6370_irqs[]
-	 * only maps a subset of all 128 bits. Mask every bit in hardware and
-	 * read-clear latched bootloader IRQs before registering the irq_chip
-	 * so unmapped/unused bits cannot hold INTB low and trigger irq nobody cared.
+	 * Match 4.9 BSP mt6370_pmu_irq_init(): mask top-level IRQ indicators
+	 * (0x10C=0xFE), mask all 128 event bits, read-clear latched IRQs, then
+	 * re-enable top-level IRQ indicators (0x10C=0x00) before registering
+	 * the irq_chip so INTB starts released.
 	 */
 	{
 		u8 mask_all[MT6370_NUM_IRQREGS];
 		u8 irq_clr[MT6370_NUM_IRQREGS];
+		unsigned int irqind = 0;
+
+		ret = regmap_write(regmap, MT6370_REG_IRQMASK, 0xFE);
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to mask top-level IRQs\n");
 
 		memset(mask_all, 0xFF, sizeof(mask_all));
 		ret = regmap_bulk_write(regmap, MT6370_REG_CHG_MASK1,
@@ -279,10 +307,23 @@ static int mt6370_probe(struct i2c_client *i2c)
 				       irq_clr, sizeof(irq_clr));
 		if (ret)
 			return dev_err_probe(dev, ret, "Failed to clear latched IRQs\n");
+
+		if (!regmap_read(regmap, MT6370_REG_IRQIND, &irqind))
+			dev_info(dev, "mt6370 initial IRQIND=0x%02x\n", irqind);
+
+		ret = regmap_write(regmap, MT6370_REG_IRQMASK, 0x00);
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to unmask top-level IRQs\n");
 	}
 
+	irq_chip = devm_kmemdup(dev, &mt6370_irq_chip,
+				sizeof(mt6370_irq_chip), GFP_KERNEL);
+	if (!irq_chip)
+		return -ENOMEM;
+	irq_chip->irq_drv_data = info;
+
 	ret = devm_regmap_add_irq_chip(dev, regmap, i2c->irq,
-				       IRQF_ONESHOT, -1, &mt6370_irq_chip,
+				       IRQF_ONESHOT, -1, irq_chip,
 				       &info->irq_data);
 	if (ret)
 		return dev_err_probe(dev, ret, "Failed to add irq chip\n");
