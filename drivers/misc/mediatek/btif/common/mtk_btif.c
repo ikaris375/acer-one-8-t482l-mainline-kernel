@@ -292,8 +292,8 @@ int _btif_suspend(struct _mtk_btif_ *p_btif)
 
 			/*
 			 * When WMT STP PSM is disabled (gPsEnable=0), BTIF stays
-			 * in B_S_ON instead of B_S_DPIDLE. Allow suspending from
-			 * B_S_ON directly without returning -1 so s2idle can run.
+			 * in B_S_ON. Keep controller/DMA intact across s2idle
+			 * instead of tearing down and re-initing on resume.
 			 */
 			if (state == B_S_ON) {
 				i_ret = 0;
@@ -303,23 +303,26 @@ int _btif_suspend(struct _mtk_btif_ *p_btif)
 				 * controller, we need to set BTIF to ON state
 				 */
 				i_ret = _btif_exit_dpidle(p_btif);
-			}
-			if (i_ret == 0) {
-				i_ret += _btif_controller_free(p_btif);
-				i_ret = _btif_controller_tx_free(p_btif);
-				i_ret += _btif_controller_rx_free(p_btif);
-			}
-			if (i_ret != 0) {
-				BTIF_INFO_FUNC("failed\n");
-				/*Chaozhong: what if failed*/
-			} else {
-				BTIF_INFO_FUNC("succeed\n");
-				i_ret = _btif_state_set(p_btif, B_S_SUSPEND);
-				if (i_ret && _btif_init(p_btif)) {
-					/* Chaozhong: BTIF re-init*/
-					/*failed? what to do */
+				if (i_ret == 0) {
+					i_ret += _btif_controller_free(p_btif);
+					i_ret = _btif_controller_tx_free
+							(p_btif);
+					i_ret += _btif_controller_rx_free
+							(p_btif);
+				}
+				if (i_ret != 0) {
+					BTIF_INFO_FUNC("failed\n");
+					/*Chaozhong: what if failed*/
+				} else {
+					BTIF_INFO_FUNC("succeed\n");
 					i_ret = _btif_state_set(p_btif,
+							B_S_SUSPEND);
+					if (i_ret && _btif_init(p_btif)) {
+						/* Chaozhong: BTIF re-init*/
+						/*failed? what to do */
+						i_ret = _btif_state_set(p_btif,
 								B_S_OFF);
+					}
 				}
 			}
 		}

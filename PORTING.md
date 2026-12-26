@@ -422,3 +422,6 @@ The latest retained Android console (`../los_build/logs/recheck-20261223/pstore/
 - **`v33` fix: restore `hal_pdma.c` CONSYS TX/cmd pacing (2026-12-26):**
   - `drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/hif/common/hal_pdma.c`: Restored `usleep_range(200, 300)` before `kalDevRegRead(hw_cidx_addr)` in `halWpdmaWriteCmd()` and `halWpdmaFillTxRing()`. Removing it in `71cd8bd60` (`v31`) caused CONSYS firmware asserts (`wmt_dev_rx_timeout` + `wmt_lib_cmb_rst` + BT `Hardware Error Event 0x00`) when connecting to Wi-Fi in `v32`.
   - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0); runtime hardware behavior on `v33` remains to be tested.
+- **`v34` fix: keep `mtk_btif` controller/DMA intact across `s2idle` when in `B_S_ON` (2026-12-26):**
+  - `drivers/misc/mediatek/btif/common/mtk_btif.c`: Made `_btif_suspend()` return `0` without tearing down BTIF controller/DMA or entering `B_S_SUSPEND` when `state == B_S_ON` (`gPsEnable=0`), avoiding `dpm_resume()` hang in `_btif_enter_dpidle_from_sus()` when CONSYS is active (`logs/v33-sleep-pstore/`).
+  - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0); runtime hardware behavior on `v34` remains to be tested.
