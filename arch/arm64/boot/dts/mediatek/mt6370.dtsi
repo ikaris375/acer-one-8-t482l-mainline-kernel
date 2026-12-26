@@ -6,7 +6,7 @@
 &i2c5 {
     status = "okay";
 
-    pmic@34 {
+    mt6370_pmic: pmic@34 {
         compatible = "mediatek,mt6370";
         reg = <0x34>;
         wakeup-source;

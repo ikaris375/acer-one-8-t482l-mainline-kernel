@@ -114,6 +114,8 @@ static INT32 _stp_btm_handler(MTKSTP_BTM_T *stp_btm, P_STP_BTM_OP pStpOp)
 
 		/*whole chip reset */
 	case STP_OPID_BTM_RST:
+		pr_err("WMT-DBG: STP_OPID_BTM_RST executing (coredump_start=%d)\n",
+		       mtk_wcn_stp_coredump_start_get());
 		STP_BTM_PR_DBG("whole chip reset start!\n");
 		if (wmt_detect_get_chip_type() == WMT_CHIP_TYPE_SOC &&
 		    mtk_wcn_stp_coredump_flag_get() != 0 && chip_reset_only == 0) {
@@ -730,6 +732,9 @@ INT32 stp_notify_btm_do_fw_assert(MTKSTP_BTM_T *stp_btm)
 
 INT32 wmt_btm_trigger_reset(VOID)
 {
+	pr_err("WMT-DBG: wmt_btm_trigger_reset called\n");
+	if (printk_ratelimit())
+		dump_stack();
 	return stp_btm_notify_wmt_rst_wq(stp_btm);
 }
 

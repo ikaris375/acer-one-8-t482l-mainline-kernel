@@ -647,6 +647,8 @@ static int device_resume_noirq(struct device *dev, pm_message_t state, bool asyn
 	}
 
 Run:
+	if (callback)
+		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
 
 Skip:
@@ -801,6 +803,8 @@ static int device_resume_early(struct device *dev, pm_message_t state, bool asyn
 	}
 
 Run:
+	if (callback)
+		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
 
 Skip:
@@ -1238,6 +1242,8 @@ static int __device_suspend_noirq(struct device *dev, pm_message_t state, bool a
 	}
 
 Run:
+	if (callback)
+		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
 	if (error) {
 		async_error = error;
@@ -1432,6 +1438,8 @@ static int __device_suspend_late(struct device *dev, pm_message_t state, bool as
 	}
 
 Run:
+	if (callback)
+		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
 	if (error) {
 		async_error = error;

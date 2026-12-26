@@ -3430,6 +3430,10 @@ VOID mtk_wcn_stp_ctx_save(void)
 
 VOID mtk_wcn_stp_ctx_restore(void)
 {
+	pr_err("WMT-DBG: mtk_wcn_stp_ctx_restore called (enable_rst=%d)\n",
+	       STP_IS_ENABLE_RST(stp_core_ctx));
+	if (printk_ratelimit())
+		dump_stack();
 	stp_core_ctx.assert_info_cnt = 0;
 
 	stp_psm_set_sleep_enable(stp_core_ctx.psm);
@@ -3444,6 +3448,10 @@ VOID mtk_wcn_stp_ctx_restore(void)
 INT32 mtk_wcn_stp_wmt_trg_assert(VOID)
 {
 	INT32 ret = -1;
+
+	pr_err("WMT-DBG: mtk_wcn_stp_wmt_trg_assert called\n");
+	if (printk_ratelimit())
+		dump_stack();
 
 	if (mtk_wcn_stp_coredump_start_get() != 0) {
 		STP_INFO_FUNC("firmware assert has been triggered\n");

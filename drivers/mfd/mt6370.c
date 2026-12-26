@@ -117,6 +117,22 @@ static const struct regmap_irq mt6370_irqs[] = {
 static int mt6370_handle_pre_irq(void *irq_drv_data)
 {
 	struct mt6370_info *info = irq_drv_data;
+	static int irq_cnt;
+
+	if (++irq_cnt == 2) {
+		unsigned int irqind = 0;
+		u8 stat[MT6370_NUM_IRQREGS] = {0};
+		u8 mask[MT6370_NUM_IRQREGS] = {0};
+
+		regmap_read(info->regmap, MT6370_REG_IRQIND, &irqind);
+		regmap_bulk_read(info->regmap, MT6370_REG_CHG_MASK1,
+				 mask, sizeof(mask));
+		regmap_bulk_read(info->regmap, MT6370_REG_CHG_IRQ1,
+				 stat, sizeof(stat));
+		pr_err("mt6370 pre_irq#%d: IRQIND=0x%02x stat=%*ph mask=%*ph\n",
+		       irq_cnt, irqind, (int)sizeof(stat), stat,
+		       (int)sizeof(mask), mask);
+	}
 
 	/* Match 4.9 BSP: mask top-level IRQ indicators to release INTB during read */
 	return regmap_write(info->regmap, MT6370_REG_IRQMASK, 0xFE);
