@@ -756,6 +756,7 @@ VOID stp_do_tx_timeout(VOID)
 				STP_ERR_FUNC("mtkstp_tx_timeout_handler: wmt_stop_timer\n");
 
 				STP_ERR_FUNC("TX retry limit = %d\n", MTKSTP_RETRY_LIMIT);
+				pr_err("WMT-DBG: STP TX no-ack retry limit reached (reason=%d)\n", reason);
 				osal_assert(0);
 				stp_notify_btm_dump(STP_BTM_CORE(stp_core_ctx));
 
@@ -1946,6 +1947,8 @@ static INT32 stp_parser_data_in_mand_mode(UINT32 length, UINT8 *p_data)
 			if (mtk_wcn_stp_get_wmt_trg_assert() == 1)
 				stp_btm_stop_trigger_assert_timer(STP_BTM_CORE(stp_core_ctx));
 			if (STP_IS_READY(stp_core_ctx)) {
+				pr_err("WMT-DBG: STP FW_EVENT assert (type=%d len=%d)\n",
+				       stp_core_ctx.parser.type, stp_core_ctx.parser.length);
 				mtk_wcn_stp_dbg_dump_package();
 				stp_notify_btm_dump(STP_BTM_CORE(stp_core_ctx));
 			}
@@ -2274,6 +2277,9 @@ static INT32 stp_parser_data_in_full_mode(UINT32 length, UINT8 *p_data)
 			mtk_wcn_stp_assert_flow_ctrl(1);
 			if (mtk_wcn_stp_coredump_start_get() == 0 && stp_core_ctx.rx_counter == 0 &&
 			    STP_IS_ENABLE_DBG(stp_core_ctx) && (stp_core_ctx.parser.type == STP_TASK_INDX)) {
+				pr_err("WMT-DBG: STP_TASK_INDX dump start (len=%d first=%*ph)\n",
+				       stp_core_ctx.parser.length,
+				       min_t(int, i, 32), p_data);
 				mtk_wcn_stp_coredump_start_ctrl(1);
 				mtk_wcn_stp_ctx_save();
 				STP_INFO_FUNC("++ start to read paged dump and paged trace ++\n");

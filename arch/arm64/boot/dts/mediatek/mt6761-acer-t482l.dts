@@ -303,7 +303,8 @@
 };
 
 &mt6370_pmic {
-	/* Prevent stuck MT6370 IRQ 18 from immediately aborting s2idle */
+	/* Match 4.9 BSP mt6370_pmu_irq.c:388 (IRQF_TRIGGER_FALLING) and prevent stuck IRQ from aborting s2idle */
+	interrupts-extended = <&pio 3 IRQ_TYPE_EDGE_FALLING>;
 	/delete-property/ wakeup-source;
 };
 

@@ -650,6 +650,8 @@ Run:
 	if (callback)
 		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
+	if (callback)
+		pm_pr_dbg("pm_cb_done: %s err=%d\n", dev_name(dev), error);
 
 Skip:
 	dev->power.is_noirq_suspended = false;
@@ -806,6 +808,8 @@ Run:
 	if (callback)
 		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
+	if (callback)
+		pm_pr_dbg("pm_cb_done: %s err=%d\n", dev_name(dev), error);
 
 Skip:
 	dev->power.is_late_suspended = false;
@@ -1245,6 +1249,8 @@ Run:
 	if (callback)
 		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
+	if (callback)
+		pm_pr_dbg("pm_cb_done: %s err=%d\n", dev_name(dev), error);
 	if (error) {
 		async_error = error;
 		goto Complete;
@@ -1441,6 +1447,8 @@ Run:
 	if (callback)
 		pm_pr_dbg("pm_cb: %s %pS\n", dev_name(dev), callback);
 	error = dpm_run_callback(callback, dev, state, info);
+	if (callback)
+		pm_pr_dbg("pm_cb_done: %s err=%d\n", dev_name(dev), error);
 	if (error) {
 		async_error = error;
 		goto Complete;
