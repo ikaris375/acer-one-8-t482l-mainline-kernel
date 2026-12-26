@@ -740,7 +740,7 @@ void kalUpdateRxCSUMOffloadParam(IN void *pvPacket,
 	     || aeCSUM[CSUM_TYPE_IPV6] == CSUM_RES_SUCCESS)
 	    && ((aeCSUM[CSUM_TYPE_TCP] == CSUM_RES_SUCCESS)
 		|| (aeCSUM[CSUM_TYPE_UDP] == CSUM_RES_SUCCESS))) {
-		skb->ip_summed = CHECKSUM_UNNECESSARY;
+		skb->ip_summed = CHECKSUM_NONE;
 	} else {
 		skb->ip_summed = CHECKSUM_NONE;
 #if DBG

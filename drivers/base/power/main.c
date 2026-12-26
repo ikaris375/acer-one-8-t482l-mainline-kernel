@@ -603,8 +603,10 @@ static int device_resume_noirq(struct device *dev, pm_message_t state, bool asyn
 	if (!dev->power.is_noirq_suspended)
 		goto Out;
 
+	pm_pr_dbg("pm_noirq_in: %s async=%d\n", dev_name(dev), async);
 	if (!dpm_wait_for_superior(dev, async))
 		goto Out;
+	pm_pr_dbg("pm_noirq_sup: %s\n", dev_name(dev));
 
 	skip_resume = dev_pm_skip_resume(dev);
 	/*
@@ -750,7 +752,9 @@ void dpm_resume_noirq(pm_message_t state)
 {
 	dpm_noirq_resume_devices(state);
 
+	pm_pr_dbg("pm_noirq_all_done\n");
 	resume_device_irqs();
+	pm_pr_dbg("pm_irqs_resumed\n");
 	device_wakeup_disarm_wake_irqs();
 }
 

@@ -444,4 +444,16 @@ The latest retained Android console (`../los_build/logs/recheck-20261223/pstore/
   - `drivers/i2c/busses/i2c-mt65xx.c`: Skipped `clk_bulk_unprepare()` / `mtk_i2c_init_hw()` APDMA hard-reset in `mtk_i2c_suspend_noirq()` / `mtk_i2c_resume_noirq()` when `pm_suspend_target_state == PM_SUSPEND_TO_IDLE`, fixing the `11016000.i2c mtk_i2c_resume_noirq` hang (`logs/v38-sleep-pstore/`).
   - `drivers/base/power/main.c`: Added `pm_pr_dbg("pm_cb_done: %s err=%d\n", dev_name(dev), error)` after `dpm_run_callback()`.
   - `drivers/misc/mediatek/connectivity/common/common_main/core/stp_core.c`: Added `pr_err` at the 3 `stp_core.c` assert/dump entry points (`TX no-ack retry limit`, `FW_EVENT assert`, and `STP_TASK_INDX dump start` with first 32 bytes).
-  - Pending local + server build verification and on-device testing.
+  - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0) and server build `build_v39_20261227_033000` (`DONE RC=0`, `05:34`).
+  - On-device `v39` results:
+    - **`mt6370` IRQ 18 FIXED:** `18: 0 0 0 0 mt-eint 3 Edge mt6370-irqs` (`0` interrupts across 17+ min uptime, zero `irq 18: nobody cared`, zero `Invalid wait context`).
+    - **`s2idle`:** Slept cleanly for **65s** (`1296.025s` -> `1361.353s`). `11016000.i2c mtk_i2c_resume_noirq` passed (`pm_cb_done: 11016000.i2c err=0` in `0.046 ms`), then hung before the next `pm_cb:` (`logs/v39-sleep-pstore/`).
+    - **Wi-Fi CONNSYS `<ASSERT>` caught:** `WMT-DBG: STP_TASK_INDX dump start (len=189 first=3c 41 53 53 45 52 54 3e)` (`<ASSERT>`). Hidden previously because `stp_trace32_dump()` called `STP_INFO_FUNC()` instead of `pr_err()` when `STP_IS_ENABLE_DBG` is set.
+    - **HTTPS TLS error:** `MinuteMaidActivity` hit transient `net::ERR_SSL_BAD_RECORD_MAC_ALERT` (`Tcp InErrs: 11`, `InCsumErrors: 0` hidden by `CHECKSUM_UNNECESSARY`).
+    - **Torch:** `mtk-flashlight` logged `registered /dev/flashlight backed by (null)` (`lcdev->name` is NULL when registered via `fwnode`); Android Torch tile is also disabled while `camerahalserver` reports `Number of camera devices: 0`.
+- **`v40` fixes & diagnostics: `stp_trace32_dump` `pr_err`, RX `CHECKSUM_NONE`, `pm_noirq_in/sup` trace, and `mtk_flashlight` LED name (2026-12-27):**
+  - `drivers/misc/mediatek/connectivity/common/common_main/core/stp_core.c`: Replaced `STP_INFO_FUNC()` with `pr_err("WMT-DBG: STP FW ASSERT [len=%d][type=%d]: %s\n", ...)` in `stp_trace32_dump()` so the full 189-byte CONNSYS `<ASSERT>` string prints to `dmesg`.
+  - `drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/gl_kal.c`: Changed `kalUpdateRxCSUMOffloadParam()` to `CHECKSUM_NONE` so Linux verifies all RX IP/TCP/UDP checksums instead of trusting CONNSYS HW offload (preventing silent corrupted packets from reaching BoringSSL as `ERR_SSL_BAD_RECORD_MAC_ALERT`).
+  - `drivers/base/power/main.c`: Added `pm_pr_dbg("pm_noirq_in: %s async=%d\n", ...)` / `pm_noirq_sup:` around `dpm_wait_for_superior()` in `device_resume_noirq()`, plus `pm_noirq_all_done` / `pm_irqs_resumed` around `resume_device_irqs()`, to pinpoint the exact hang after `11016000.i2c`.
+  - `drivers/misc/mediatek/flashlight/mtk_flashlight.c`: Logged `dev_name(lcdev->dev)` when `lcdev->name` is NULL.
+  - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0); pending on-device verification and `v40` server build.

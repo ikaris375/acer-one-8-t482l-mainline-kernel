@@ -265,7 +265,8 @@ static int mtk_flashlight_probe(struct platform_device *pdev)
 	}
 
 	dev_info(&pdev->dev, "registered /dev/flashlight backed by %s\n",
-		 lcdev->name);
+		 lcdev->name ? lcdev->name :
+		 (lcdev->dev ? dev_name(lcdev->dev) : "(null)"));
 	return 0;
 }
 

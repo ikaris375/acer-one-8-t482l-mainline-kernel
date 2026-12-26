@@ -297,8 +297,9 @@ static VOID stp_sdio_process_packet(VOID)
 static VOID stp_trace32_dump(VOID)
 {
 	if (STP_IS_ENABLE_DBG(stp_core_ctx) && (stp_core_ctx.parser.type == STP_TASK_INDX)) {
-		STP_INFO_FUNC("[len=%d][type=%d]%s\n", stp_core_ctx.rx_counter,
-					stp_core_ctx.parser.type, stp_core_ctx.rx_buf);
+		pr_err("WMT-DBG: STP FW ASSERT [len=%d][type=%d]: %s\n",
+		       stp_core_ctx.rx_counter,
+		       stp_core_ctx.parser.type, stp_core_ctx.rx_buf);
 	}
 	/*Runtime FW Log */
 	else if (STP_IS_ENABLE_DBG(stp_core_ctx) &&
