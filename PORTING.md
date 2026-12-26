@@ -427,3 +427,6 @@ The latest retained Android console (`../los_build/logs/recheck-20261223/pstore/
   - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0); runtime hardware behavior on `v34` remains to be tested.
 - **`v35` test: increase `hal_pdma.c` pacing to `1000–1500 us` (2026-12-26):**
   - `drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/hif/common/hal_pdma.c`: Increased `usleep_range(200, 300)` back to `usleep_range(1000, 1500)` in `halWpdmaWriteCmd()` and `halWpdmaFillTxRing()` (matching `boot_test_v26_debug3.img`) after `v34` still hit CONSYS reset on Wi-Fi connect.
+- **`v36` fix: prevent `wlanRemove()` `wiphy_lock` deadlock during `opfunc_hw_rst` (2026-12-26):**
+  - `drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/gl_init.c`: Added `mtk_wcn_stp_coredump_start_get()` to the `wlanOffAtReset()` guard in `wlanRemove()` so WMT-initiated `opfunc_hw_rst` -> `wmt_func_wifi_off` uses `wlanOffAtReset()` instead of calling `p2pNetUnregister()` -> `unregister_netdev()` -> `wiphy_lock()` and deadlocking `mtk_wmtd`.
+  - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0); runtime hardware behavior on `v36` remains to be tested.
