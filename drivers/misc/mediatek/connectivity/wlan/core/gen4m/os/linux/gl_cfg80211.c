@@ -1267,7 +1267,7 @@ int mtk_cfg80211_connect(struct wiphy *wiphy,
 
 	if (sme->crypto.wpa_versions & NL80211_WPA_VERSION_1)
 		prWpaInfo->u4WpaVersion = IW_AUTH_WPA_VERSION_WPA;
-	else if (sme->crypto.wpa_versions & NL80211_WPA_VERSION_2)
+	else if (sme->crypto.wpa_versions & (NL80211_WPA_VERSION_2 | BIT(2)))
 		prWpaInfo->u4WpaVersion =
 			IW_AUTH_WPA_VERSION_WPA2;
 	else
@@ -1451,7 +1451,8 @@ int mtk_cfg80211_connect(struct wiphy *wiphy,
 		prWpaInfo->u4WpaVersion,
 		prWpaInfo->u4AuthAlg);
 	if (prWpaInfo->u4WpaVersion ==
-	    IW_AUTH_WPA_VERSION_DISABLED) {
+	    IW_AUTH_WPA_VERSION_DISABLED &&
+	    prWpaInfo->u4AuthAlg != IW_AUTH_ALG_SAE) {
 		switch (prWpaInfo->u4AuthAlg) {
 		case IW_AUTH_ALG_OPEN_SYSTEM:
 			eAuthMode = AUTH_MODE_OPEN;

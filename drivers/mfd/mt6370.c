@@ -116,9 +116,6 @@ static const struct regmap_irq_chip mt6370_irq_chip = {
 	.name		= "mt6370-irqs",
 	.status_base	= MT6370_REG_CHG_IRQ1,
 	.mask_base	= MT6370_REG_CHG_MASK1,
-	.ack_base	= MT6370_REG_CHG_IRQ1,
-	.init_ack_masked = true,
-	.use_ack	= true,
 	.num_regs	= MT6370_NUM_IRQREGS,
 	.irqs		= mt6370_irqs,
 	.num_irqs	= ARRAY_SIZE(mt6370_irqs),
@@ -261,6 +258,28 @@ static int mt6370_probe(struct i2c_client *i2c)
 	ret = mt6370_check_vendor_info(dev, regmap, &vid);
 	if (ret)
 		return dev_err_probe(dev, ret, "Failed to check vendor info\n");
+
+	/*
+	 * MT6370 IRQ status registers are read-to-clear, and mt6370_irqs[]
+	 * only maps a subset of all 128 bits. Mask every bit in hardware and
+	 * read-clear latched bootloader IRQs before registering the irq_chip
+	 * so unmapped/unused bits cannot hold INTB low and trigger irq nobody cared.
+	 */
+	{
+		u8 mask_all[MT6370_NUM_IRQREGS];
+		u8 irq_clr[MT6370_NUM_IRQREGS];
+
+		memset(mask_all, 0xFF, sizeof(mask_all));
+		ret = regmap_bulk_write(regmap, MT6370_REG_CHG_MASK1,
+					mask_all, sizeof(mask_all));
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to mask all IRQs\n");
+
+		ret = regmap_bulk_read(regmap, MT6370_REG_CHG_IRQ1,
+				       irq_clr, sizeof(irq_clr));
+		if (ret)
+			return dev_err_probe(dev, ret, "Failed to clear latched IRQs\n");
+	}
 
 	ret = devm_regmap_add_irq_chip(dev, regmap, i2c->irq,
 				       IRQF_ONESHOT, -1, &mt6370_irq_chip,
