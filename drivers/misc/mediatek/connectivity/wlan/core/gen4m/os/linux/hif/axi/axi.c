@@ -398,7 +398,7 @@ static bool axiAllocRsvMem(uint32_t u4Size, struct HIF_MEM *prMem,
 	if (fgIsCached)
 		prMem->va = ioremap_cache(prMem->pa, u4Size);
 	else
-		prMem->va = ioremap_wc(prMem->pa, u4Size);
+		prMem->va = ioremap(prMem->pa, u4Size);
 	grMem.u4Offset += u4Size;
 
 	return prMem->va != NULL;

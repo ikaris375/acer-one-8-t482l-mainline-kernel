@@ -457,3 +457,8 @@ The latest retained Android console (`../los_build/logs/recheck-20261223/pstore/
   - `drivers/base/power/main.c`: Added `pm_pr_dbg("pm_noirq_in: %s async=%d\n", ...)` / `pm_noirq_sup:` around `dpm_wait_for_superior()` in `device_resume_noirq()`, plus `pm_noirq_all_done` / `pm_irqs_resumed` around `resume_device_irqs()`, to pinpoint the exact hang after `11016000.i2c`.
   - `drivers/misc/mediatek/flashlight/mtk_flashlight.c`: Logged `dev_name(lcdev->dev)` when `lcdev->name` is NULL.
   - Verified local `-j10` `Image.gz` + `mediatek/mt6761-acer-t482l.dtb` build (exit 0); pending on-device verification and `v40` server build.
+- **`v41` fix: `axi.c` `ioremap_wc()` -> `ioremap()` for CONNSYS PDMA rings (2026-12-27):**
+  - On-device `v40` captured the exact CONNSYS firmware assert: `WMT-DBG: STP FW ASSERT [len=188][type=5]: <ASSERT> ../wifi/open_corebase/core/system/wsys_isr_handler.c #1479 - , 0x0, 0x0, 0x0 , Dump=25 , rc=*, id=0x2 WIFI, isr=0x0, irq=0x2`.
+  - `drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/hif/axi/axi.c`: Replaced `ioremap_wc()` (write-combining `MT_NORMAL_NC`, the only `ioremap_wc` in the entire connectivity tree) with `ioremap()` (matching 4.9 BSP `ioremap_nocache()`, strongly-ordered `MT_DEVICE_nGnRE`) in `axiAllocRsvMem()` so shared CONNSYS PDMA TX/RX descriptors are never buffered/reordered relative to doorbell writes.
+  - Also logged `mtk-flashlight flashlight_core: registered /dev/flashlight backed by white:flash-1` on `v40`.
+  - Pending `v41` server build verification and on-device testing.
