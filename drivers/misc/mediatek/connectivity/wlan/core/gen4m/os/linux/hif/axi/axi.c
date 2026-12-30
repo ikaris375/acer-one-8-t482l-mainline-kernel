@@ -605,16 +605,28 @@ int mtk_axi_resume(IN struct platform_device *pdev)
 	return 0;
 }
 
-/*----------------------------------------------------------------------------*/
-/*!
- * \brief This function will register pci bus to the os
- *
- * \param[in] pfProbe    Function pointer to detect card
- * \param[in] pfRemove   Function pointer to remove card
- *
- * \return The result of registering pci bus
+/* Register the parent before cfg80211 adds the wiphy and rfkill devices.
+ * Bind the driver only once wlanProbe() can use the registered wiphy.
  */
-/*----------------------------------------------------------------------------*/
+struct device *glAxiRegisterDevice(void)
+{
+	struct platform_device *pdev;
+
+	pdev = platform_device_register_simple("CONNAC", PLATFORM_DEVID_NONE,
+					      NULL, 0);
+	if (IS_ERR(pdev))
+		return ERR_CAST(pdev);
+
+	prPlatDev = pdev;
+	return &pdev->dev;
+}
+
+void glAxiUnregisterDevice(void)
+{
+	platform_device_unregister(prPlatDev);
+	prPlatDev = NULL;
+}
+
 uint32_t glRegisterBus(probe_card pfProbe, remove_card pfRemove)
 {
 	int ret = 0;
@@ -631,20 +643,10 @@ uint32_t glRegisterBus(probe_card pfProbe, remove_card pfRemove)
 	mtk_axi_driver.suspend = mtk_axi_suspend;
 	mtk_axi_driver.resume = mtk_axi_resume;
 
-	ret = (platform_driver_register(&mtk_axi_driver) == 0)
-		? WLAN_STATUS_SUCCESS : WLAN_STATUS_FAILURE;
-	DBGLOG(INIT, INFO, "platform_driver_register ret = %d\n", ret);
-	DBGLOG(INIT, INFO, "bus_type = %s\n", mtk_axi_driver.driver.bus->name);
-	if (!ret)
-		ret = ((prPlatDev =
-			platform_device_alloc("CONNAC", -1)) != NULL)
-			? WLAN_STATUS_SUCCESS : WLAN_STATUS_FAILURE;
-
-	DBGLOG(INIT, INFO, "platform_device_alloc ret = %d\n", ret);
-	ret = (platform_device_add(prPlatDev) == 0)
-		? WLAN_STATUS_SUCCESS : WLAN_STATUS_FAILURE;
-	DBGLOG(INIT, INFO, "platform_device_add ret = %d\n", ret);
-	return ret;
+	ret = platform_driver_register(&mtk_axi_driver);
+	if (ret)
+		DBGLOG(INIT, ERROR, "platform_driver_register failed: %d\n", ret);
+	return ret ? WLAN_STATUS_FAILURE : WLAN_STATUS_SUCCESS;
 }
 
 /*----------------------------------------------------------------------------*/
@@ -662,8 +664,6 @@ void glUnregisterBus(remove_card pfRemove)
 		pfRemove();
 		g_fgDriverProbed = FALSE;
 	}
-	if (prPlatDev)
-		platform_device_del(prPlatDev);
 	platform_driver_unregister(&mtk_axi_driver);
 }
 

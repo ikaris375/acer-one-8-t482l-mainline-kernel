@@ -2064,7 +2064,7 @@ static uint8_t wlanNvramBufHandler(void *ctx,
 }
 #endif
 
-static void wlanCreateWirelessDevice(void)
+static void wlanCreateWirelessDevice(struct device *parent)
 {
 	struct wiphy *prWiphy = NULL;
 	struct wireless_dev *prWdev[KAL_AIS_NUM] = {NULL};
@@ -2217,6 +2217,9 @@ static void wlanCreateWirelessDevice(void)
 #if CFG_ENABLE_OFFCHANNEL_TX
 	prWiphy->flags |= WIPHY_FLAG_OFFCHAN_TX;
 #endif /* CFG_ENABLE_OFFCHANNEL_TX */
+
+	if (parent)
+		set_wiphy_dev(prWiphy, parent);
 
 	if (wiphy_register(prWiphy) < 0) {
 		DBGLOG(INIT, ERROR, "wiphy_register error\n");
@@ -2432,10 +2435,12 @@ static struct wireless_dev *wlanNetCreate(void *pvData,
 	glGetDev(pvData, &prDev);
 	if (!prDev)
 		DBGLOG(INIT, ERROR, "unable to get struct dev for wlan\n");
+#if !MTK_WCN_HIF_AXI
 	/* Some kernel API (ex: cfg80211_get_drvinfo) will use wiphy_dev().
 	 * Without set_wiphy_dev(prWdev->wiphy, prDev), those API will crash.
 	 */
 	set_wiphy_dev(prWdev->wiphy, prDev);
+#endif
 
 	/* 4 <2> Create Glue structure */
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(prWdev->wiphy);
@@ -2650,6 +2655,7 @@ static void wlanNetDestroy(struct wireless_dev *prWdev)
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(prWdev->wiphy);
 	ASSERT(prGlueInfo);
 
+#if !MTK_WCN_HIF_AXI
 	/* prWdev: base AIS dev
 	 * Because the interface dev (ex: usb_device) would be free
 	 * after un-plug event. Should set the wiphy->dev->parent which
@@ -2661,6 +2667,7 @@ static void wlanNetDestroy(struct wireless_dev *prWdev)
 	 * wiphy_unregister(), if do not set_wiphy_dev(wiphy, NULL).
 	 */
 	set_wiphy_dev(prWdev->wiphy, NULL);
+#endif
 
 	/* destroy kal OS timer */
 	kalCancelTimer(prGlueInfo);
@@ -4675,6 +4682,7 @@ static void wlanRemove(void)
 /* 1 Module Entry Point */
 static int initWlan(void)
 {
+	struct device *parent = NULL;
 	int ret = 0;
 	struct GLUE_INFO *prGlueInfo = NULL;
 #if defined(UT_TEST_MODE) && defined(CFG_BUILD_X86_PLATFORM)
@@ -4724,9 +4732,18 @@ static int initWlan(void)
 	procInitFs();
 #endif
 
-	wlanCreateWirelessDevice();
-	if (gprWdev[0] == NULL)
-		return -ENOMEM;
+#if MTK_WCN_HIF_AXI
+	parent = glAxiRegisterDevice();
+	if (IS_ERR(parent)) {
+		ret = PTR_ERR(parent);
+		goto err_init;
+	}
+#endif
+	wlanCreateWirelessDevice(parent);
+	if (!gprWdev[0]) {
+		ret = -ENOMEM;
+		goto err_device;
+	}
 
 	prGlueInfo = (struct GLUE_INFO *) wiphy_priv(
 			     wlanGetWiphy());
@@ -4740,9 +4757,9 @@ static int initWlan(void)
 	ret = ((glRegisterBus(wlanProbe,
 			      wlanRemove) == WLAN_STATUS_SUCCESS) ? 0 : -EIO);
 
-	if (ret == -EIO) {
-		kalUninitIOBuffer();
-		return ret;
+	if (ret) {
+		wlanDestroyAllWdev();
+		goto err_device;
 	}
 #if (CFG_CHIP_RESET_SUPPORT)
 	glResetInit();
@@ -4765,6 +4782,17 @@ static int initWlan(void)
 	/* Set WIFI EMI protection to consys permitted on system boot up */
 	kalSetEmiMpuProtection(gConEmiPhyBase, true);
 #endif
+	return ret;
+
+err_device:
+#if MTK_WCN_HIF_AXI
+	glAxiUnregisterDevice();
+err_init:
+#endif
+#if WLAN_INCLUDE_PROC
+	procUninitProcFs();
+#endif
+	kalUninitIOBuffer();
 	return ret;
 }				/* end of initWlan() */
 
@@ -4796,6 +4824,9 @@ static void exitWlan(void)
 	 * and glP2pDestroyWirelessDevice.
 	 */
 	wlanDestroyAllWdev();
+#if MTK_WCN_HIF_AXI
+	glAxiUnregisterDevice();
+#endif
 
 #if WLAN_INCLUDE_PROC
 	procUninitProcFs();
