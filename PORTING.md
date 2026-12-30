@@ -486,7 +486,7 @@ In `drivers/base/power/main.c` the two trace markers bracket `dpm_wait_for_super
 
 **Proposed change** — Establish the parent before wiphy registration or use a supported reparenting path that keeps CONNAC before phy0 and phy0 before rfkill0 in resume order. Review probe failure, teardown and re-registration, including the current parent reset in `wlanNetDestroy()`. Verify actual ordering on hardware. No driver change in this entry.
 
-**v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects. No v42 build or device result yet.
+**v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects.
 
 ### 2026-12-30 — v42 Wi-Fi resume change and ROM build launch
 
@@ -495,3 +495,12 @@ In `drivers/base/power/main.c` the two trace markers bracket `dpm_wait_for_super
 - Started the full incremental `lineage_t482l-userdebug` build at 16:21:41 UTC in tmux session `los_v42`. Inputs were device `635a3a2`, vendor `01f4d46`, kernel `deb6778aa` and manifest `2a46cce`. Ran `rbe_auto "$HOME/rom"`, confirmed `USE_RBE=1` and 150 jobs, then ran `breakfast t482l userdebug` and `mka bacon -j150`. Log at `~/runs/t482l/20261230-162141-4izy/build.log`.
 - At launch, the full build and hardware results were pending. Verify the new ZIP, boot image and checksums before flashing. Confirm both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the screen wakes and Wi-Fi survives repeated suspend and radio on/off cycles.
 - AXI teardown unbinds the driver before removing the wiphy and unregisters the platform device last. Initialization errors unwind the registered objects. Non-AXI transports retain their previous parent assignment. Driver compile log at `~/runs/t482l/v42/driver.log`.
+
+### 2026-12-30 — v42 build completed, download blocked
+
+- The incremental build finished successfully at 16:27:32 UTC (exit 0). The build tool reported 5m 30s. RBE was enabled and reported 0 B transferred in either direction.
+- The ZIP passed `unzip -tq`. The ZIP, standalone boot image and vendor image passed the checks in `~/runs/t482l/20261230-162141-4izy/SHA256SUMS`. The archived copy uses a v42 suffix to distinguish it from the same-day v41 build.
+- Server archive `~/runs/t482l/v42/lineage-23.0-20261230-UNOFFICIAL-t482l-v42.zip` (996,367,794 bytes). SHA-256 `ca36716127340fc5a86eed559c541fda60a5806551233a15206d77c8df0f17e5`. The archive directory also contains `SHA256SUMS`.
+- The packaged and standalone boot images have different SHA-256 values and ramdisk sizes (1,827,976 and 1,828,060 bytes respectively). Both contain the exact 12,790,872-byte v42 kernel at offset 2048, SHA-256 `c9ee7b876090f7d411b67e7dd9163889da358d8e5e4cdc5559fdc95c213b76f0`. The archived v41 boot image contains a different kernel.
+- [GoFile upload](https://gofile.io/d/Ad9EvRfB) reported the same byte count and MD5 (`738a3c61660de856ea846fcd646f1a1f`) as the archive. The tester reported that the download failed. The landing page returned HTTP 200 from the server. File retrieval remains unverified and the cause is unknown.
+- Next, transfer the archived ZIP and verify its SHA-256 locally before TWRP sideload. No v42 flash or boot has been confirmed. Test repeated sleep and wake during setup, Wi-Fi reconnection and the PM completion markers listed above.
