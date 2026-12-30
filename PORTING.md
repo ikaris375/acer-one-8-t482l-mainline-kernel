@@ -463,3 +463,27 @@ The latest retained Android console (`../los_build/logs/recheck-20261223/pstore/
   - Also logged `mtk-flashlight flashlight_core: registered /dev/flashlight backed by white:flash-1` on `v40`.
   - `v41` server build (`build_v41_20261227_040700`) succeeded (`DONE RC=0`, `2026-12-26T22:49Z`, `951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`); downloaded & verified locally in `los_build/artifacts/` (sideload cancelled in TWRP, pending on-device testing).
   - **Diagnosed for `v42` (`logs/v40-sleep-pstore/`):** `dpm_noirq_resume_devices()` deadlock traced to `phy0` (`async=1`) / `rfkill0` (`async=0`) vs `CONNAC` in `dpm_list` (`wiphy_register()` runs before `set_wiphy_dev()` in `gen4m/os/linux/gl_init.c`).
+
+### 2026-12-30 — v41 rebuild hangs on wake during setup
+
+The tester reported that the tablet reached Setup Wizard, went to sleep and would not wake. A forced reboot returned it to TWRP. The local capture under `los_build/logs/v41-rebuild-sleep/` includes recovery dmesg, recovery.log and two pstore records (426,179 bytes combined). `console-ramoops` shows a recovery reboot on Linux 4.9.190+. The Android trace is in `pstore/console-ramoops-2`. Use `grep -a` to read it. The observations below come from the supplied excerpts.
+
+| Kernel time (s) | Observation |
+| --- | --- |
+| 394.880265–395.095663 | First s2idle request entered and exited. |
+| 395.320862 | Second suspend request started. |
+| 395.647436 | Devices finished noirq suspend and the system entered idle. |
+| 411.168129–411.168345 | PMIC EINT144, wake IRQ 159 and active source `[timerfd]` were logged. Resume began after about 15.52 seconds idle. |
+| 411.168508 | `pm_noirq_in: phy0 async=1` appeared without a matching `pm_noirq_sup`. |
+| 411.171318–411.173278 | `11016000.i2c` returned 0. `18000000.wifi` and `mediatek-drm.1.auto` passed their dependency waits. |
+| 411.174066 | Last recorded line was `pm_noirq_in: rfkill0 async=0`. No matching `pm_noirq_sup`, `pm_noirq_all_done` or second suspend exit was captured. |
+
+This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadlock but does not directly show the blocked stacks. Earlier `CONNAC` firmware requests for `wifi.cfg`, `mtsoc1_0_patch_e1_hdr.bin` and `txpowerctrl.cfg` returned -2 around 262 seconds. Investigate those separately. Their role in the hang is unproven.
+
+**Source review at 0044f1744** — In `gen4m/os/linux/gl_init.c`, `wlanCreateWirelessDevice()` (4727) runs before `glRegisterBus()` (4740). `wiphy_register()` (2221) registers the wiphy and its rfkill child before `hif/axi/axi.c` adds the CONNAC platform device. Later, `wlanNetCreate()` (2438) calls `set_wiphy_dev()`. That helper assigns `wiphy->dev.parent` without reordering the PM list.
+
+In `drivers/base/power/main.c` the two trace markers bracket `dpm_wait_for_superior()`. If asynchronous phy0 waits for CONNAC while synchronous rfkill0 waits for phy0, the resume loop cannot advance to CONNAC. The separate `18000000.wifi` marker does not establish that CONNAC resumed.
+
+**Proposed change** — Establish the parent before wiphy registration or use a supported reparenting path that keeps CONNAC before phy0 and phy0 before rfkill0 in resume order. Review probe failure, teardown and re-registration, including the current parent reset in `wlanNetDestroy()`. Verify actual ordering on hardware. No driver change in this entry.
+
+**v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects. No v42 build or device result yet.
