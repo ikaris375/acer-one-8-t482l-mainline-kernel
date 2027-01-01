@@ -3692,7 +3692,7 @@ static int32_t wlanOnPreNetRegister(struct GLUE_INFO *prGlueInfo,
 
 #if CFG_TCP_IP_CHKSUM_OFFLOAD
 	/* set HW checksum offload */
-	if (!bAtResetFlow && prAdapter->fgIsSupportCsumOffload) {
+	if (0 && !bAtResetFlow && prAdapter->fgIsSupportCsumOffload) {
 		uint32_t rStatus = WLAN_STATUS_FAILURE;
 		uint32_t u4CSUMFlags = CSUM_OFFLOAD_EN_ALL;
 		uint32_t u4SetInfoLen = 0;

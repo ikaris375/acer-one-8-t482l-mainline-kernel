@@ -504,3 +504,15 @@ In `drivers/base/power/main.c` the two trace markers bracket `dpm_wait_for_super
 - The packaged and standalone boot images have different SHA-256 values and ramdisk sizes (1,827,976 and 1,828,060 bytes respectively). Both contain the exact 12,790,872-byte v42 kernel at offset 2048, SHA-256 `c9ee7b876090f7d411b67e7dd9163889da358d8e5e4cdc5559fdc95c213b76f0`. The archived v41 boot image contains a different kernel.
 - [GoFile upload](https://gofile.io/d/Ad9EvRfB) reported the same byte count and MD5 (`738a3c61660de856ea846fcd646f1a1f`) as the archive. The tester reported that the download failed. The landing page returned HTTP 200 from the server. File retrieval remains unverified and the cause is unknown.
 - Next, transfer the archived ZIP and verify its SHA-256 locally before TWRP sideload. No v42 flash or boot has been confirmed. Test repeated sleep and wake during setup, Wi-Fi reconnection and the PM completion markers listed above.
+
+### 2027-01-01 / 2027-01-02 — v42 hardware verification & v43 fixes
+
+- **v42 hardware verification:**
+  - `s2idle` Wi-Fi resume deadlock verified fixed (`suspend_stats/success = 18`): `CONNAC → phy0 → rfkill0` resume order completed cleanly with `pm_noirq_all_done`, `pm_irqs_resumed`, and `suspend exit`.
+  - Diagnosed short-press Power wake failure: `13000000.gpu genpd_resume_noirq` takes `1000.123 ms` (`1.014s` total noirq resume) before `mt6358-irq` is unmasked; on a `< 1s` click, `mtk_pmic_keys_irq_handler_thread()` read the live `deb_reg` after release (`pressed = 0`) and skipped reporting a press.
+  - Diagnosed Wi-Fi `ERR_SSL_BAD_RECORD_MAC_ALERT` + `60%` local AP loss (`472–1029 ms` RTT): `gl_init.c` still enabled `CSUM_OFFLOAD_EN_ALL` + `NETIF_F_IP_CSUM | NETIF_F_IPV6_CSUM | NETIF_F_RXCSUM`, and `gl_cfg80211.c` set `Param_PowerModeMAX_PSP`.
+  - Diagnosed Camera `Number of camera devices: 0`: `imgsensor_sensor_list.c` stubbed `ov8858_mipi_raw` and `gc2385_mipi_raw` with `acer_dummy_sensor_init` because the sensor drivers were missing from `drivers/misc/mediatek/imgsensor/src/common/v1/`.
+- **v43 kernel changes:**
+  - `drivers/input/keyboard/mtk-pmic-keys.c`: Emit synthetic press (`1` + `input_sync`) before release (`0`) when `info->irq_r > 0 && irq == info->irq && !pressed` so short Power clicks wake Android.
+  - `drivers/misc/mediatek/connectivity/wlan/core/gen4m/os/linux/gl_init.c` & `gl_cfg80211.c`: Disabled `CSUM_OFFLOAD_EN_ALL` / `NETIF_F_*CSUM` and forced `Param_PowerModeCAM` in `mtk_cfg80211_set_power_mgmt()`.
+  - `drivers/misc/mediatek/imgsensor/`: Added `ov8858_mipi_raw` and `gc2385_mipi_raw` from 4.9 BSP (removed `mt-plat/mtk_boot.h` / `boot_mode_t` dependency in `ov8858mipiraw_Sensor.c`) and enabled both in `imgsensor/src/Makefile` and `imgsensor/src/mt6761/Makefile`.

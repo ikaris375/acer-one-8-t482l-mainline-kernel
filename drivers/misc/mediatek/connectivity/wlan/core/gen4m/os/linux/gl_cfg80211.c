@@ -1949,7 +1949,7 @@ int mtk_cfg80211_set_power_mgmt(struct wiphy *wiphy,
 	       ucBssIndex, enabled, timeout,
 	       prBssInfo->fgTIMPresent);
 
-	if (enabled) {
+	if (0 && enabled) {
 		if (prBssInfo->eConnectionState
 			== PARAM_MEDIA_STATE_CONNECTED &&
 		    !prBssInfo->fgTIMPresent)
